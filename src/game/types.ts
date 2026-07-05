@@ -6,7 +6,7 @@ export type EdgeId = `${Orientation}:${number}:${number}`;
 
 export type BoxId = `b:${number}:${number}`;
 
-export type GameStatus = 'setup' | 'playing' | 'gameOver';
+export type GameStatus = 'playing' | 'gameOver';
 
 export type GameMode = 'local' | 'ai';
 

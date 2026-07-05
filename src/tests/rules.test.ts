@@ -327,4 +327,28 @@ describe('normalizeGameConfig', () => {
     const result = normalizeGameConfig(defaultConfig);
     expect(result.players[1].name).toBe('Player 2');
   });
+
+  it('defaults empty P1 name to "Player 1" (F5)', () => {
+    const config: GameConfig = {
+      ...defaultConfig,
+      players: [
+        { id: 'P1', name: '', color: '#2563eb', isAi: false },
+        { id: 'P2', name: 'Player 2', color: '#e11d48', isAi: false },
+      ],
+    };
+    const result = normalizeGameConfig(config);
+    expect(result.players[0].name).toBe('Player 1');
+  });
+
+  it('defaults empty P2 name to "Player 2" in local mode (F5)', () => {
+    const config: GameConfig = {
+      ...defaultConfig,
+      players: [
+        { id: 'P1', name: 'Player 1', color: '#2563eb', isAi: false },
+        { id: 'P2', name: '', color: '#e11d48', isAi: false },
+      ],
+    };
+    const result = normalizeGameConfig(config);
+    expect(result.players[1].name).toBe('Player 2');
+  });
 });

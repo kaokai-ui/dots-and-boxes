@@ -17,7 +17,7 @@ export const PlayerBadge: React.FC<PlayerBadgeProps> = ({ player, score, isCurre
         className="player-badge__avatar"
         style={{ background: player.color }}
       >
-        {player.name[0].toUpperCase()}
+        {(player.name?.trim() || '?').charAt(0).toUpperCase()}
       </div>
       <div style={{ flex: 1 }}>
         <div

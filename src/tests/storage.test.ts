@@ -220,4 +220,49 @@ describe('migratePersistedGame', () => {
     const data = { version: 2, state: {} } as unknown as PersistedGame;
     expect(migratePersistedGame(data)).toBeNull();
   });
+
+  it('does not mutate the input state object', () => {
+    const state = createInitialState(defaultConfig);
+    const raw = JSON.parse(JSON.stringify(state)) as Record<string, unknown>;
+    delete raw.edgeOwners;
+    const data = { version: 1, state: raw } as unknown as PersistedGame;
+    migratePersistedGame(data);
+    expect('edgeOwners' in raw).toBe(false);
+  });
+});
+
+describe('validateGameState strictness (F6)', () => {
+  it('rejects swapped player order', () => {
+    const state = createInitialState(defaultConfig);
+    const bad = {
+      ...state,
+      config: {
+        ...state.config,
+        players: [state.config.players[1], state.config.players[0]],
+      },
+    };
+    expect(validateGameState(bad)).toBe(false);
+  });
+
+  it('rejects null history entries', () => {
+    const state = createInitialState(defaultConfig);
+    const bad = { ...state, history: [null] };
+    expect(validateGameState(bad)).toBe(false);
+  });
+
+  it('rejects history entries without state or move', () => {
+    const state = createInitialState(defaultConfig);
+    expect(validateGameState({ ...state, history: [{ move: {} }] })).toBe(false);
+    expect(validateGameState({ ...state, history: [{ state: {} }] })).toBe(false);
+  });
+
+  it('rejects out-of-range board sizes', () => {
+    const state = createInitialState(defaultConfig);
+    const bad = {
+      ...state,
+      config: { ...state.config, rows: 1 },
+      board: { ...state.board, rows: 1 },
+    };
+    expect(validateGameState(bad)).toBe(false);
+  });
 });

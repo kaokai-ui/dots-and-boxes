@@ -26,31 +26,16 @@ export function undoLastMove(state: GameState): GameState {
 }
 
 export function undoLastTurn(state: GameState): GameState {
-  if (state.history.length === 0) return state;
+  if (state.config.mode !== 'ai') return undoLastMove(state);
 
-  if (state.config.mode === 'ai') {
-    let current = state;
-    const humanPlayer = state.config.players.find((p) => !p.isAi);
-    while (current.history.length > 0) {
-      const lastEntry = current.history[current.history.length - 1];
-      current = undoLastMove(current);
-      if (humanPlayer && lastEntry.move.playerId === humanPlayer.id) {
-        break;
-      }
-    }
-    return current;
-  }
-
-  if (state.history.length >= 2) {
-    const lastMove = state.history[state.history.length - 1].move;
-    const prevMove = state.history[state.history.length - 2].move;
-
-    if (lastMove.playerId !== prevMove.playerId) {
-      let current = undoLastMove(state);
-      current = undoLastMove(current);
-      return current;
+  const humanPlayer = state.config.players.find((p) => !p.isAi);
+  let current = state;
+  while (current.history.length > 0) {
+    const lastEntry = current.history[current.history.length - 1];
+    current = undoLastMove(current);
+    if (humanPlayer && lastEntry.move.playerId === humanPlayer.id) {
+      break;
     }
   }
-
-  return undoLastMove(state);
+  return current;
 }

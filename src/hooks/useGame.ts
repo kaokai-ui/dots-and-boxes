@@ -4,12 +4,11 @@ import { gameReducer } from '../game/reducer';
 import { createInitialState } from '../game/rules';
 import { canUndo as canUndoRule } from '../game/history';
 import { saveGame, loadGame, clearSavedGame } from '../game/storage';
-import { validateGameState } from '../game/storage';
 import { DEFAULT_CONFIG } from '../game/constants';
 
 function getInitialState(config: GameConfig): GameState {
   const saved = loadGame();
-  if (saved && validateGameState(saved) && saved.config.rows === config.rows && saved.config.cols === config.cols && saved.config.mode === config.mode) {
+  if (saved && saved.config.rows === config.rows && saved.config.cols === config.cols && saved.config.mode === config.mode) {
     return saved;
   }
   return createInitialState(config);
@@ -38,14 +37,10 @@ export function useGame(initialConfig: GameConfig = DEFAULT_CONFIG) {
   const canUndoValue = canUndoRule(state);
 
   useEffect(() => {
-    if (state.status === 'playing' || state.status === 'gameOver') {
+    if (state.status === 'playing') {
       saveGame(state);
-    }
-    if (state.status === 'gameOver') {
-      const timeout = setTimeout(() => {
-        clearSavedGame();
-      }, 5000);
-      return () => clearTimeout(timeout);
+    } else if (state.status === 'gameOver') {
+      clearSavedGame();
     }
   }, [state]);
 

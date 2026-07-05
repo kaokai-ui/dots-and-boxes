@@ -11,9 +11,10 @@ function getInitialSettings() {
 }
 
 export function usePersistentSettings() {
-  const [settings, setSettings] = useState<Partial<GameConfig>>(() => getInitialSettings().settings);
-  const [soundEnabled, setSoundEnabled] = useState(() => getInitialSettings().soundEnabled);
-  const [vibrationEnabled, setVibrationEnabled] = useState(() => getInitialSettings().vibrationEnabled);
+  const [initial] = useState(getInitialSettings);
+  const [settings, setSettings] = useState<Partial<GameConfig>>(initial.settings);
+  const [soundEnabled, setSoundEnabled] = useState(initial.soundEnabled);
+  const [vibrationEnabled, setVibrationEnabled] = useState(initial.vibrationEnabled);
 
   const soundRef = useRef(soundEnabled);
   const vibrationRef = useRef(vibrationEnabled);

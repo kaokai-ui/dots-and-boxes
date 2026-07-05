@@ -50,6 +50,28 @@ describe('chooseAiMove', () => {
     expect(move).not.toBeNull();
   });
 
+  it('hard AI opens the shortest chain when forced to sacrifice (R-H)', () => {
+    // 2x2 board split into two chains: chain A = {b:0:0} (length 1),
+    // chain B = {b:0:1, b:1:1, b:1:0} (length 3). No safe or scoring moves remain.
+    let state = createInitialState({ ...defaultConfig, rows: 2, cols: 2 });
+    const drawn = [
+      edgeId('v', 0, 1),
+      edgeId('h', 1, 0),
+      edgeId('v', 0, 2),
+      edgeId('v', 1, 2),
+      edgeId('h', 2, 1),
+      edgeId('v', 1, 0),
+    ];
+    for (const e of drawn) state = applyMove(state, e);
+
+    expect(findScoringMoves(state).length).toBe(0);
+    expect(findSafeMoves(state).length).toBe(0);
+
+    const move = chooseAiMove(state, 'hard');
+    // Opening chain A costs 1 box; any other move gives away the 3-box chain.
+    expect([edgeId('h', 0, 0), edgeId('v', 0, 0)]).toContain(move);
+  });
+
   it('normal AI completes a box when possible', () => {
     let state = createInitialState(defaultConfig);
     state = applyMove(state, edgeId('h', 0, 0));

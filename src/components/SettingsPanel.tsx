@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import type { GameConfig, GameMode, AiDifficulty, Player } from '../game/types';
+import { PLAYER_COLORS } from '../game/constants';
 
 type SettingsPanelProps = {
   initialConfig: GameConfig;
@@ -25,18 +26,11 @@ function SettingsPanelInner({ initialConfig, onClose, onStartGame, zTop }: Omit<
   const [p1Name, setP1Name] = useState(initialConfig.players[0].name);
   const [p2Name, setP2Name] = useState(initialConfig.players[1].name);
 
-  const handleModeChange = (nextMode: GameMode) => {
-    setMode(nextMode);
-    if (nextMode === 'ai' && p2Name === 'Player 2') {
-      setP2Name('AI');
-    }
-  };
-
   const handleStart = () => {
-    const p2DisplayName = mode === 'ai' ? (p2Name || 'AI') : (p2Name || 'Player 2');
+    const p2DisplayName = mode === 'ai' ? 'AI' : (p2Name || 'Player 2');
     const players: [Player, Player] = [
-      { id: 'P1', name: p1Name || 'Player 1', color: '#2563eb', isAi: false },
-      { id: 'P2', name: p2DisplayName, color: '#e11d48', isAi: mode === 'ai' },
+      { id: 'P1', name: p1Name || 'Player 1', color: PLAYER_COLORS.P1, isAi: false },
+      { id: 'P2', name: p2DisplayName, color: PLAYER_COLORS.P2, isAi: mode === 'ai' },
     ];
     onStartGame({ rows, cols, mode, aiDifficulty: mode === 'ai' ? difficulty : undefined, players });
     onClose();
@@ -88,13 +82,13 @@ function SettingsPanelInner({ initialConfig, onClose, onStartGame, zTop }: Omit<
           <div className="settings-field__row">
             <button
               className={`mode-button ${mode === 'local' ? 'mode-button--active' : 'mode-button--inactive'}`}
-              onClick={() => handleModeChange('local')}
+              onClick={() => setMode('local')}
             >
               本機雙人
             </button>
             <button
               className={`mode-button ${mode === 'ai' ? 'mode-button--active' : 'mode-button--inactive'}`}
-              onClick={() => handleModeChange('ai')}
+              onClick={() => setMode('ai')}
             >
               AI 對戰
             </button>

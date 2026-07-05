@@ -1,11 +1,11 @@
-import type { GameState, GameConfig, GameAction } from './types';
-import { createInitialState, canSelectEdge, applyMove, normalizeGameConfig } from './rules';
+import type { GameState, GameAction } from './types';
+import { createInitialState, canSelectEdge, applyMove } from './rules';
 import { canUndo, undoLastMove, undoLastTurn } from './history';
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case 'START_GAME': {
-      return createInitialState(normalizeGameConfig(action.config));
+      return createInitialState(action.config);
     }
     case 'SELECT_EDGE': {
       if (!canSelectEdge(state, action.edgeId, action.playerId)) return state;
@@ -25,11 +25,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return action.state;
     }
     case 'CHANGE_SETTINGS': {
-      const newConfig: GameConfig = normalizeGameConfig({ ...state.config, ...action.config });
-      if (state.status === 'setup') {
-        return { ...state, config: newConfig };
-      }
-      return createInitialState(newConfig);
+      return createInitialState({ ...state.config, ...action.config });
     }
     default:
       return state;

@@ -30,13 +30,14 @@ export function createInitialState(config: GameConfig): GameState {
 }
 
 export function normalizeGameConfig(config: GameConfig): GameConfig {
+  const isAiMode = config.mode === 'ai';
   const players: [Player, Player] = [
-    { ...config.players[0], isAi: false },
-    { ...config.players[1], isAi: config.mode === 'ai', name: config.mode === 'ai' ? (config.players[1].name || 'AI') : config.players[1].name },
+    { ...config.players[0], isAi: false, name: config.players[0].name || 'Player 1' },
+    { ...config.players[1], isAi: isAiMode, name: config.players[1].name || (isAiMode ? 'AI' : 'Player 2') },
   ];
   return {
     ...config,
-    aiDifficulty: config.mode === 'ai' ? (config.aiDifficulty ?? 'normal') : undefined,
+    aiDifficulty: isAiMode ? (config.aiDifficulty ?? 'normal') : undefined,
     players,
   };
 }

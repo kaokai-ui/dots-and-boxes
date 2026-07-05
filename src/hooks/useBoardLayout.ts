@@ -49,6 +49,6 @@ export function useBoardLayout(params: {
       };
     };
 
-    return { cellSize, boardWidth: width, boardHeight: height, getDotPoint, getEdgeLine, getBoxRect };
+    return { cellSize, boardWidth, boardHeight, getDotPoint, getEdgeLine, getBoxRect };
   }, [rows, cols, width, height, padding]);
 }

@@ -51,7 +51,31 @@ function chooseHardMove(state: GameState): EdgeId | null {
   const safe = findSafeMoves(state);
   if (safe.length > 0) return doubleCrossStrategy(state, safe);
 
-  return chooseNormalMove(state);
+  return chooseSacrificeMove(state) ?? chooseRandomMove(state);
+}
+
+function chooseSacrificeMove(state: GameState): EdgeId | null {
+  const selectedSet = new Set(state.selectedEdges);
+  const moves = getLegalMoves(state);
+
+  let bestMove: EdgeId | null = null;
+  let bestCost = Infinity;
+
+  for (const edge of moves) {
+    let cost = 0;
+    for (const b of getAdjacentBoxes(state.board, edge)) {
+      const drawnAfter = getBoxEdges(b).filter((e) => selectedSet.has(e) || e === edge).length;
+      if (drawnAfter === 3) {
+        cost = Math.max(cost, countChainLength(state, b, new Set(), selectedSet));
+      }
+    }
+    if (cost < bestCost) {
+      bestCost = cost;
+      bestMove = edge;
+    }
+  }
+
+  return bestMove;
 }
 
 function countChainLength(state: GameState, startBox: string, visited: Set<string>, selectedSet: Set<EdgeId>): number {
